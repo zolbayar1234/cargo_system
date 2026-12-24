@@ -1,16 +1,16 @@
 enum CargoStatus{
-  registered,atWarehouse,Transit,arrived,delivered;
+  registered,atWarehouse,transit,arrived,delivered;
   String get label => switch(this){
     CargoStatus.registered => 'Бүртгүүлсэн',
     CargoStatus.atWarehouse => 'Агуулахад ирсэн',
-    CargoStatus.Transit => 'Тээвэрлэж байна',
+    CargoStatus.transit => 'Тээвэрлэж байна',
     CargoStatus.arrived => 'УБ-д ирсэн',
     CargoStatus.delivered => 'Олгосон',
   };
   CargoStatus? get next => switch (this){
     CargoStatus.registered => CargoStatus.atWarehouse,
-    CargoStatus.atWarehouse => CargoStatus.Transit,
-    CargoStatus.Transit => CargoStatus.arrived,
+    CargoStatus.atWarehouse => CargoStatus.transit,
+    CargoStatus.transit => CargoStatus.arrived,
     CargoStatus.arrived => CargoStatus.delivered,
     CargoStatus.delivered => null,
   };
@@ -35,7 +35,7 @@ class CargoRules{
     }){
       if (current.next != next) return false;
     if (current == CargoStatus.atWarehouse &&
-        next == CargoStatus.Transit &&
+        next == CargoStatus.transit &&
         (weight == null || !isValidWeight(weight))) {
       return false;
     }
