@@ -18,3 +18,16 @@ String? validatePassword(String? value){
   if(val.length < 6) return 'Хамгийн багадаа 6 тэмдэгт оруулна уу';
   return null;
 }
+String? validateTrackCode(String? value){
+  final val = value?.trim() ?? '';
+  if(val.isEmpty) return 'Тракийн кодыг оруулна уу!';
+  if (!RegExp(r'^[A-Za-z0-9]{8,20}$').hasMatch(val)) {
+    return '8–20 тэмдэгт';
+  }
+  return null;
+}
+String? validateDescription(String? value){
+  final val = value?.trim() ?? '';
+  if(val.isEmpty) return 'Барааны description оруулна уу!';
+  return null;
+}

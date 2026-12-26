@@ -1,16 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-void main() {
-  runApp(const MainApp());
-}
-
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
-    );
-  }
+import 'app/app.dart';
+import 'data/sqlite/app_database.dart';
+import 'data/sqlite/sqlite_auth_repository.dart';
+import 'data/sqlite/sqlite_cargo_repository.dart';
+Future<void> main() async{
+  WidgetsFlutterBinding.ensureInitialized();
+  final database = await openAppDatabase();
+  runApp(CargoApp(
+    authRepository: SqliteAuthRepository(database),
+    cargoRepository: SqliteCargoRepository(database),
+  ));
 }
