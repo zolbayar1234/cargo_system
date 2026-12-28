@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../domain/models/cargo.dart';
 import '../../state/user_provider.dart';
+import '../widgets/history_list.dart';
 import '../widgets/status_badge.dart';
 
 class CargoDetailScreen extends StatefulWidget {
@@ -104,29 +105,7 @@ class _CargoDetailScreenState extends State<CargoDetailScreen> {
           ),
           const Divider(),
           Text('Төлөвийн түүх', style: Theme.of(context).textTheme.titleMedium),
-          FutureBuilder<List<CargoHistory>>(
-            future: _history,
-            builder: (context, snapshot) {
-              if (snapshot.hasError) {
-                return const Text('Түүхийг уншиж чадсангүй');
-              }
-              if (!snapshot.hasData) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              return Column(
-                children: [
-                  for (final item in snapshot.data!)
-                    ListTile(
-                      dense: true,
-                      title: Text('•  ${item.status.label}'),
-                      trailing: Text(
-                        item.changedAt.toString().substring(0, 16),
-                      ),
-                    ),
-                ],
-              );
-            },
-          ),
+          HistoryList(history: _history),
         ],
       ),
     );

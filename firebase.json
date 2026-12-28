@@ -1,0 +1,24 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "cargo-system-75608",
+          "appId": "1:614426282168:android:d44c28ba72a13c8fc74c4d",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "cargo-system-75608",
+          "configurations": {
+            "android": "1:614426282168:android:d44c28ba72a13c8fc74c4d"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}

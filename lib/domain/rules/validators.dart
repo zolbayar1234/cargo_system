@@ -1,3 +1,5 @@
+import 'cargo_rules.dart';
+
 String? validateName(String? value){
   final val = value?.trim() ?? '';
   if (val.isEmpty) return 'Нэрээ оруулаарай!';
@@ -31,3 +33,10 @@ String? validateDescription(String? value){
   if(val.isEmpty) return 'Барааны description оруулна уу!';
   return null;
 }
+String? validateWeight(String? value){
+  final val = parseWeight(value ?? '');
+  if(val == null) return 'Жингээ тоогоор оруулна уу!';
+  if(!CargoRules.isValidWeight(val)) return 'Жин 0-ээс их, 1000 кг хүртэл байна';
+  return null;
+}
+double? parseWeight(String value) => double.tryParse(value.trim().replaceAll(',', '.'));

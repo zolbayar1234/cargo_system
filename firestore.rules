@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    function isOwner() { return signedIn() && resource.data.owner_uid == request.auth.uid; }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function validTrackCode() { return request.resource.data.track_code.matches('^[A-Z0-9]{8,20}$'); }
+    function nextStatus() {
+      return {
+        'registered': 'atWarehouse',
+        'atWarehouse': 'transit',
+        'transit': 'arrived',
+        'arrived': 'delivered',
+        'delivered': ''
+      }[resource.data.status];
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role == 'user';
+    }
+
+    match /cargos/{id} {
+      allow read: if isOwner() || isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.owner_uid == request.auth.uid
+        && request.resource.data.status == 'registered'
+        && request.resource.data.weight == null
+        && request.resource.data.price == null
+        && validTrackCode();
+      allow delete: if isOwner() && resource.data.status == 'registered';
+      allow update: if isOwner()
+        && resource.data.status == 'registered'
+        && changed().hasOnly(['track_code', 'description'])
+        && validTrackCode();
+      allow update: if isAdmin()
+        && resource.data.status == 'atWarehouse'
+        && changed().hasOnly(['weight', 'price'])
+        && request.resource.data.weight > 0
+        && request.resource.data.weight <= 1000;
+      allow update: if isAdmin()
+        && changed().hasOnly(['status', 'history'])
+        && request.resource.data.status == nextStatus()
+        && (resource.data.status != 'atWarehouse' || resource.data.weight != null);
+    }
+  }
+}

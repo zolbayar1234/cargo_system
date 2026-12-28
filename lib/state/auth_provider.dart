@@ -1,13 +1,15 @@
 import 'package:flutter/foundation.dart';
 
+import '../data/firebase/firestore_sync.dart';
 import '../data/session_storage.dart';
 import '../data/sqlite/sqlite_auth_repository.dart';
 import '../domain/models/user.dart';
 
 class AuthProvider extends ChangeNotifier{
-  AuthProvider(this._repository, this._storage);
+  AuthProvider(this._repository, this._storage, [this._sync]);
   final SqliteAuthRepository _repository;
   final SessionStorage _storage;
+  final FirestoreSync? _sync;
   User? _user;
   bool _isLoading = false;
   bool _isRestoring = true;
@@ -26,6 +28,7 @@ class AuthProvider extends ChangeNotifier{
     try{
       final user = await _repository.login(phone.trim(),password);
       await _storage.write(user.id);
+      _sync?.signIn(user, password);
       _user = user;
       return true;
     } on AuthException catch (e) {
@@ -46,6 +49,7 @@ class AuthProvider extends ChangeNotifier{
     try {
       final user = await _repository.register(name.trim(), phone.trim(), password);
       await _storage.write(user.id);
+      _sync?.signIn(user, password);
       _user = user;
       return true;
     } on AuthException catch (e) {
@@ -73,6 +77,7 @@ class AuthProvider extends ChangeNotifier{
   Future<void> logout() async{
     _user = null;
     notifyListeners();
+    _sync?.signOut();
     await _storage.clear();
   }
   void clearError(){

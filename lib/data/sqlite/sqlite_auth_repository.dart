@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 
+import '../../domain/id_generator.dart';
 import '../../domain/models/user.dart';
 import '../password_hasher.dart';
 class AuthException implements Exception {
@@ -23,7 +24,7 @@ class SqliteAuthRepository {
     final row = await _findByPhone(phone);
     if (row != null) throw const AuthException('Энэ утас бүртгэлтэй байна');
     final user = User(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      id: newId(),
       name: name,
       phone: phone,
     );

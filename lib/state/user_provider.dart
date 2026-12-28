@@ -1,12 +1,15 @@
 import 'package:flutter/foundation.dart';
 
+import '../data/firebase/firestore_sync.dart';
 import '../data/sqlite/sqlite_cargo_repository.dart';
+import '../domain/id_generator.dart';
 import '../domain/models/cargo.dart';
 import '../domain/rules/cargo_rules.dart';
 
 class UserProvider extends ChangeNotifier {
-  UserProvider(this._repository);
+  UserProvider(this._repository, [this._sync]);
   final SqliteCargoRepository _repository;
+  final FirestoreSync? _sync;
   List<Cargo> _cargos = [];
   bool _isLoading = false;
   String? _error;
@@ -36,18 +39,27 @@ class UserProvider extends ChangeNotifier {
   Future<String?> add(String userId, String trackCode, String description) {
     final now = DateTime.now();
     final cargo = Cargo(
-      id: now.microsecondsSinceEpoch.toString(), userId: userId, createdAt: now,
+      id: newId(), userId: userId, createdAt: now,
       trackCode: trackCode.trim().toUpperCase(), description: description.trim(),
     );
-    return _save(userId, () => _repository.insert(cargo));
+    return _save(userId, () async {
+      final history = await _repository.insert(cargo);
+      _sync?.addCargo(cargo, history);
+    });
   }
   Future<String?> update(Cargo cargo, String trackCode, String description) {
     final updated = cargo.copyWith(
       trackCode: trackCode.trim().toUpperCase(), description: description.trim(),
     );
-    return _save(cargo.userId, () => _repository.update(updated));
+    return _save(cargo.userId, () async {
+      await _repository.update(updated);
+      _sync?.updateCargo(updated);
+    });
   }
-  Future<String?> delete(Cargo cargo) => _save(cargo.userId, () => _repository.delete(cargo));
+  Future<String?> delete(Cargo cargo) => _save(cargo.userId, () async {
+    await _repository.delete(cargo);
+    _sync?.deleteCargo(cargo.id);
+  });
 
   Future<String?> _save(String userId, Future<void> Function() action) async {
     try {

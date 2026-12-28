@@ -1,7 +1,10 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import '../domain/rules/cargo_rules.dart';
+import '../presentation/screens/admin_cargo_screen.dart';
 import '../presentation/screens/admin_home_screen.dart';
+import '../presentation/screens/admin_status_screen.dart';
 import '../presentation/screens/cargo_detail_screen.dart';
 import '../presentation/screens/cargo_form_screen.dart';
 import '../presentation/screens/login_screen.dart';
@@ -63,6 +66,18 @@ GoRouter createRouter(AuthProvider auth) {
       GoRoute(
         path: '/admin',
         builder: (context, state) => const AdminHomeScreen(),
+        routes: [
+          GoRoute(
+            path: 'status/:status',
+            builder: (context, state) => AdminStatusScreen(
+              status: CargoStatus.values.asNameMap()[state.pathParameters['status']] ?? CargoStatus.registered,
+            ),
+          ),
+          GoRoute(
+            path: 'cargo/:id',
+            builder: (context, state) => AdminCargoScreen(cargoId: state.pathParameters['id']!),
+          ),
+        ],
       ),
     ],
   );
