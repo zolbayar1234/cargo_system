@@ -35,6 +35,10 @@ firestore.rules   Firebase-ийн эрхийн дүрэм
 Архитектур, код системийн харагдацыг өөрөө гүйцэтгэсэн ба shoplite төсөлтэй кодын style - г адилхан хийхийг хичээсэн.
 
 
-## 6. Дэлгэцийн бичлэг
+## 7. Дэлгэцийн бичлэг
 
 Бүтэн урсгал, давхарга ба кодын тайлбар: [video/demo.mp4](video/demo.mp4)
+
+## 8. Release APK
+
+Android утсанд суулгах файл: [release/cargo.apk](release/cargo.apk)
